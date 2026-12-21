@@ -56,7 +56,7 @@ python Final_Project.py
 
 - **Temperatures** — In 2024, I pulled the temperature data for this project from the [National Weather Service](https://www.weather.gov/). I saved the monthly values in `Max_Min.csv` inside the class archive. I did not save the exact download URL.
 - **Coverage** — The four maps cover the 48 contiguous states. The class code also supports an Alaska chart. Hawaii was outside the original state lookup. The program excludes incomplete 2024 data. The longest series runs from 1895 through 2023.
-- **Maps** — The restored version uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) state boundaries. The original star image is preserved in the archive. Its creator and license are unconfirmed.
+- **Maps** — The restored version uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) state boundaries. The original star map (`USA2.png`) in the class archive came from the [50 US State Capitals Map Quiz](https://freestudymaps.com/quizzes/50-us-state-capitals-map-quiz) on Free Study Maps. I used the stars to record the capital coordinates for my click selector. I have not confirmed permission to redistribute the image. See the [Free Study Maps terms](https://freestudymaps.com/terms).
 - **Graphics** — John Zelle wrote the `graphics.py` library used for the original selector. Its license notice is included in the archived source.
 
 ## About this edition
