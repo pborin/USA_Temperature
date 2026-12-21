@@ -1,0 +1,198 @@
+{
+  "Alabama": [
+    678,
+    455
+  ],
+  "Arizona": [
+    191,
+    414
+  ],
+  "Arkansas": [
+    561,
+    409
+  ],
+  "California": [
+    49,
+    262
+  ],
+  "Colorado": [
+    337,
+    288
+  ],
+  "Connecticut": [
+    1008,
+    256
+  ],
+  "Delaware": [
+    1008,
+    344
+  ],
+  "Florida": [
+    721,
+    494
+  ],
+  "Georgia": [
+    710,
+    419
+  ],
+  "Idaho": [
+    164,
+    172
+  ],
+  "Illinois": [
+    602,
+    291
+  ],
+  "Indiana": [
+    663,
+    286
+  ],
+  "Iowa": [
+    533,
+    253
+  ],
+  "Kansas": [
+    498,
+    312
+  ],
+  "Kentucky": [
+    689,
+    320
+  ],
+  "Louisiana": [
+    587,
+    505
+  ],
+  "Maine": [
+    913,
+    133
+  ],
+  "Maryland": [
+    1008,
+    388
+  ],
+  "Massachusetts": [
+    1008,
+    168
+  ],
+  "Michigan": [
+    682,
+    216
+  ],
+  "Minnesota": [
+    539,
+    176
+  ],
+  "Mississippi": [
+    604,
+    462
+  ],
+  "Missouri": [
+    560,
+    321
+  ],
+  "Montana": [
+    242,
+    119
+  ],
+  "Nebraska": [
+    481,
+    271
+  ],
+  "Nevada": [
+    81,
+    257
+  ],
+  "New Hampshire": [
+    1008,
+    124
+  ],
+  "New Jersey": [
+    1008,
+    300
+  ],
+  "New Mexico": [
+    311,
+    379
+  ],
+  "New York": [
+    859,
+    186
+  ],
+  "North Carolina": [
+    808,
+    357
+  ],
+  "North Dakota": [
+    418,
+    133
+  ],
+  "Ohio": [
+    717,
+    275
+  ],
+  "Oklahoma": [
+    465,
+    393
+  ],
+  "Oregon": [
+    63,
+    116
+  ],
+  "Pennsylvania": [
+    819,
+    251
+  ],
+  "Rhode Island": [
+    1008,
+    212
+  ],
+  "South Carolina": [
+    772,
+    405
+  ],
+  "South Dakota": [
+    422,
+    188
+  ],
+  "Tennessee": [
+    660,
+    370
+  ],
+  "Texas": [
+    458,
+    512
+  ],
+  "Utah": [
+    222,
+    250
+  ],
+  "Vermont": [
+    1008,
+    80
+  ],
+  "Virginia": [
+    822,
+    314
+  ],
+  "Washington": [
+    79,
+    71
+  ],
+  "West Virginia": [
+    746,
+    308
+  ],
+  "Wisconsin": [
+    602,
+    216
+  ],
+  "Wyoming": [
+    343,
+    257
+  ],
+  "Alaska": [
+    186,
+    590
+  ]
+}

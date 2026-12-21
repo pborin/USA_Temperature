@@ -2,11 +2,17 @@
 
 **Pedro da Rocha Borin · Computer Science I · Augustana University · 2024**
 
-[Python source](Final_Project.py) · [Jupyter notebook](Final_Project.ipynb) · [Original class submission](Hot_in_Here.zip) · [Run the project](#run-the-project)
+[Python source](Final_Project.py) · [Jupyter notebook](Final_Project.ipynb) · [Download the restored class project](Hot_in_Here.zip) · [Run the project](#run-the-project)
 
 How much do a state's winter lows and summer highs change from one year to another? For my first computer science class, I wanted someone to be able to explore that question by clicking a map.
 
 I collected and cleaned monthly temperature data, recorded the location of each state capital on a map, and wrote a Python program that connected those two pieces. A click picked the state for a historical chart. Two years entered at the keyboard determined which maps to compare.
+
+## Choose a state
+
+![Clickable star layout with Alaska inset and callouts for the Northeast](assets/capital-stars.png)
+
+*Preview of the new selector. Run the program to click a star. Stars on the right represent small northeastern states.*
 
 ## Comparing two years
 
@@ -37,30 +43,29 @@ I gave the user 30 pixels of wiggle room. The loop returned the first capital wi
 
 ## Run the project
 
-Download the repository with **Code → Download ZIP**, extract it, and open a terminal in the repository folder. Keep the inner `Hot_in_Here.zip` in place. Python reads the temperature table directly from it.
+Download [Hot_in_Here.zip](Hot_in_Here.zip), extract it, and open a terminal in the extracted `Hot_in_Here` folder. You can also run the top-level files from a full repository checkout with the ZIP in place.
 
 ```bash
 python -m pip install -r requirements.txt
 python Final_Project.py
 ```
 
-1. Enter **Missouri** at the state prompt.
-2. Enter **1960** and **2021** when prompted.
-3. Close the state chart to see the four maps if your plotting window pauses the program.
+1. Click the **MO** star in the browser or select **Type the state instead**.
+2. Return to Python and enter **1960** and **2021**.
+3. Close the history chart if the plotting window pauses before showing the maps.
 
-**Jupyter** — Open [Final_Project.ipynb](Final_Project.ipynb) from the repository folder and run all cells. The last cell runs the example above. Change the arguments or use `main()` for the prompts.
+**Jupyter** — Open [Final_Project.ipynb](Final_Project.ipynb) in the project folder and run all cells. Use `USE_MAP = False` for keyboard input with a remote kernel. For a fixed example use `main("Missouri", 1960, 2021)`.
 
-**Original click selector** — To try the 2024 experience on a desktop with Tkinter, also extract the inner ZIP so `Hot_in_Here/graphics.py` and `Hot_in_Here/USA2.png` sit together under the repository root. Run the top-level script and click a capital star. Keyboard input is available if the window cannot open.
+The map runs on a temporary local page. It converts each click to image pixels and sends those coordinates back to Python on your computer. My original distance formula still decides which state you chose. The new code picks the nearest star within 25 pixels and lets you retry a missed click. After three minutes it offers keyboard input.
 
 ## Data and credits
 
 - **Temperatures** — In 2024, I pulled the temperature data for this project from the [National Weather Service](https://www.weather.gov/). I saved the monthly values in `Max_Min.csv` inside the class archive. I did not save the exact download URL.
 - **Coverage** — The four maps cover the 48 contiguous states. The class code also supports an Alaska chart. Hawaii was outside the original state lookup. The program excludes incomplete 2024 data. The longest series runs from 1895 through 2023.
-- **Maps** — The restored version uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) state boundaries. The original star map (`USA2.png`) in the class archive came from the [50 US State Capitals Map Quiz](https://freestudymaps.com/quizzes/50-us-state-capitals-map-quiz) on Free Study Maps. I used the stars to record the capital coordinates for my click selector. I have not confirmed permission to redistribute the image. See the [Free Study Maps terms](https://freestudymaps.com/terms).
-- **Graphics** — John Zelle wrote the `graphics.py` library used for the original selector. Its license notice is included in the archived source.
+- **Maps** — For public distribution, I replaced the original third-party map image with a new star map drawn from [public-domain Natural Earth boundaries](https://www.naturalearthdata.com/about/terms-of-use/). [build_map.py](build_map.py) generates the image and [click coordinates](assets/stars.json) together. Capital locations are approximate and Alaska is shown at a different scale.
 
 ## About this edition
 
-[Hot_in_Here.zip](Hot_in_Here.zip) preserves my class submission. In 2026, I used ChatGPT to help prepare the readable Python and notebook versions here. We fixed the [machine-specific file path](https://github.com/pborin/USA_Temperature/issues/2), replaced the incomplete shapefile with local GeoJSON, added keyboard input and year checks, and reversed the blue scale so colder values appear darker. The [RStudio file](RStudio) is a later R adaptation.
+[Hot_in_Here.zip](Hot_in_Here.zip) contains the restored edition of my 2024 class project. In 2026, I used ChatGPT to help prepare the readable Python and notebook versions here. We fixed the [machine-specific file path](https://github.com/pborin/USA_Temperature/issues/2), replaced the incomplete shapefile with local GeoJSON, added keyboard input and year checks, and reversed the blue scale so colder values appear darker. The R adaptation is available separately in the GitHub repository.
 
 I kept this project separate from **Hot in Here V2** so I could look back at how I first approached data cleaning, user input and visualization.

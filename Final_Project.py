@@ -1,4 +1,4 @@
-"""Hot in Here | Pedro da Rocha Borin | CS I, 2024. See README for restoration notes."""
+"""Hot in Here | Pedro da Rocha Borin | Computer Science I, 2024."""
 import pandas as pd
 import matplotlib.pyplot as plt
 import math
@@ -9,22 +9,27 @@ import geopandas as gpd
 import seaborn as sns
 from pathlib import Path
 from zipfile import ZipFile
-import sys
+import base64
+import io
+import json
+import webbrowser
 
+USE_MAP = True
 ROOT = Path(__file__).resolve().parent
-ARCHIVE = ROOT / "Hot_in_Here.zip"
-INPUTS = ROOT / "Hot_in_Here"
 
 
-# Load the CSV file with whitespace as the separator and specify data types
-with ZipFile(ARCHIVE) as archive:
-    with archive.open("Hot_in_Here/Max_Min.csv") as stream:
-        df = pd.read_csv(stream, sep=r"\s+", header=None, dtype={0: str}, na_values=[-99.90])
+def resource(name):
+    """Read from the extracted package or the repository’s bundled ZIP."""
+    path = ROOT / name
+    if path.is_file():
+        return path.read_bytes()
+    with ZipFile(ROOT / "Hot_in_Here.zip") as archive:
+        return archive.read("Hot_in_Here/" + name)
 
-# Assign column names if you have them (customize these names as needed)
-df.columns = [f'Column_{i+1}' for i in range(df.shape[1])]
 
-# Assign custom column names
+df = pd.read_csv(io.BytesIO(resource("Max_Min.csv")), sep=r"\s+", header=None,
+                 dtype={0: str}, na_values=[-99.90])
+
 df.columns = ['Regions', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 # Drop rows where 'Regions' ends with '2024'
@@ -80,48 +85,36 @@ def calculate_temperature(row):
 df['temperature_average'] = df.apply(calculate_temperature, axis=1)
 
 
-def USA_map(win):
-    """Draw the optional class selector with John Zelle's graphics library."""
-    image = gp.Image(gp.Point(320, 240), str(INPUTS / "USA2.png"))
-    image.draw(win)
-    return image
+def USA_map():
+    """Load the replacement selector without depending on any website."""
+    return base64.b64encode(resource("assets/capital-stars.png")).decode("ascii")
 
 
-coordinate_USA = {'Alabama': [441.0, 264.0], 'Arizona': [150.0, 257.0], 'Arkansas': [367.0, 237.0], 'California': [58.0, 174.0], 'Colorado': [230.0, 175.0], 'Connecticut': [564.0, 114.0], 'Delaware': [545.0, 156.0], 'Florida': [470.0, 293.0], 'Georgia': [462.0, 246.0], 'Idaho': [122.0, 108.0], 'Illinois': [399.0, 175.0], 'Indiana': [429.0, 165.0], 'Iowa': [349.0, 148.0], 'Kansas': [328.0, 182.0], 'Kentucky': [449.0, 190.0], 'Louisiana': [385.0, 301.0], 'Maine': [582.0, 72.0], 'Maryland': [529.0, 158.0], 'Massachusetts': [578.0, 105.0], 'Michigan': [442.0, 126.0], 'Minnesota': [353.0, 103.0], 'Mississippi': [400.0, 276.0], 'Missouri': [366.0, 192.0], 'Montana': [168.0, 78.0], 'Nebraska': [314.0, 155.0], 'Nevada': [79.0, 164.0], 'New Hampshire': [572.0, 90.0], 'New Jersey': [549.0, 139.0], 'New Mexico': [218.0, 234.0], 'New York': [544.0, 102.0], 'North Carolina': [522.0, 206.0], 'North Dakota': [273.0, 77.0], 'Ohio': [466.0, 156.0], 'Oklahoma': [312.0, 234.0], 'Oregon': [60.0, 86.0], 'Pennsylvania': [528.0, 137.0], 'Rhode Island': [574.0, 114.0], 'South Carolina': [498.0, 232.0], 'South Dakota': [283.0, 112.0], 'Tennessee': [430.0, 218.0], 'Texas': [309.0, 304.0], 'Utah': [159.0, 157.0], 'Vermont': [555.0, 81.0], 'Virginia': [526.0, 181.0], 'Washington': [65.0, 56.0], 'West Virginia': [485.0, 176.0], 'Wisconsin': [393.0, 121.0], 'Wyoming': [231.0, 152.0], 'Alaska': [165.0, 424.0]}
+coordinate_USA = json.loads(resource("assets/stars.json"))
 
 
 # Function to calculate the Euclidean distance between two points
 def calculate_distance(x1, y1, x2, y2):
     return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
 
-# Define the wiggle room radius (in pixels)
-wiggle_radius = 30  # Adjust this value as needed
+wiggle_radius = 25
 
 
-# Function to find the state based on the click coordinates
 def find_state_by_click(x_click, y_click):
+    """Pick the nearest star even when two search radii overlap."""
+    closest = (None, None)
+    best = float("inf")
     for state, coordinates in coordinate_USA.items():
-        x_state, y_state = coordinates
-        distance = calculate_distance(x_click, y_click, x_state, y_state)
-        if distance <= wiggle_radius:
-            return state, coordinates
-    return None, None  # Return None if no state is found
+        distance = calculate_distance(x_click, y_click, *coordinates)
+        if distance <= wiggle_radius and distance < best:
+            best = distance
+            closest = (state, coordinates)
+    return closest
 
 
-# Function to ask for the input of the user
-def coordinate_input(win):
-    '''
-    Ask for the input of the user
-    Get the coordinates that the user clicked and use the library for the capitals of the states
-    (use graphics for that)
-    '''
-    p1 = win.getMouse()  # Wait for the user to click
-    p1x = p1.getX()  # Get the x-coordinate of the click
-    p1y = p1.getY()  # Get the y-coordinate of the click
-    location = (p1x, p1y)
-
-    # Return the location of the mouse click
-    return location
+def coordinate_input(answer):
+    """Read the position in natural image pixels sent by the browser."""
+    return float(answer["x"]), float(answer["y"])
 
 
 def split (df, state_name):
@@ -205,10 +198,10 @@ def temp_plot(old, new):
     new_max = max_temp_data[max_temp_data['Year'] == new]
 
     # The original .shp lacked companion files. Use local Natural Earth polygons.
-    gdf = gpd.read_file(ROOT / "assets" / "states.geojson")
+    gdf = gpd.read_file(io.BytesIO(resource("assets/states.geojson")))
     gdf = gdf[~gdf["name"].isin(["Alaska", "Hawaii"])]
 
-    # Merge the temperature data with the shapefile for both years
+    # Merge the temperature data with the boundaries for both years
     merged_old_min = gdf.merge(old_min[['State', 'temperature_average']], left_on='name', right_on='State', how='left')
     merged_new_min = gdf.merge(new_min[['State', 'temperature_average']], left_on='name', right_on='State', how='left')
     merged_old_max = gdf.merge(old_max[['State', 'temperature_average']], left_on='name', right_on='State', how='left')
@@ -281,26 +274,142 @@ def temp_plot(old, new):
     plt.show()
 
 
-def select_state():
-    """Use the original classroom map when extracted, with a text fallback."""
-    global gp
-    if (INPUTS / "graphics.py").is_file() and (INPUTS / "USA2.png").is_file():
-        sys.path.insert(0, str(INPUTS))
-        try:
-            import graphics as gp
-            win = gp.GraphWin("USA Map", 640, 480)
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from queue import Queue, Empty
+from threading import Thread
+from secrets import token_urlsafe
+
+
+def selector_page():
+    """Display a local image and scale clicks to its native size."""
+    image = USA_map()
+    return """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hot in Here · Choose a state</title>
+<style>
+body{font:16px/1.4 system-ui;margin:0 auto;max-width:900px;color:#14344a;background:white}
+#photo{display:block;cursor:crosshair;width:100%;height:auto;border-radius:7px}
+p{margin:5px 0 8px}button{color:#154f80;background:white;border:1px solid #8ea7bd;
+padding:6px 12px;border-radius:5px;font:inherit;cursor:pointer;margin-top:8px}
+</style>
+<p id="message" role="status">Click a star. For small northeastern states, use the stars on the right.</p>
+<img id="photo" alt="Map of state capital stars" src="data:image/png;base64,""" + image + """">
+<button id="keyboard">Type the state instead</button>
+<script>
+const photo = document.getElementById('photo');
+const button = document.getElementById('keyboard');
+const message = document.getElementById('message');
+let waiting = false;
+async function send(answer) {
+  if (waiting) return;
+  waiting = true;
+  try {
+    const response = await fetch(location.pathname, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(answer)
+    });
+    if (!response.ok) throw Error('Request failed');
+    const result = await response.json();
+    message.textContent = result.message;
+    if (result.done) {
+      photo.hidden = true;
+      photo.style.display = 'none';
+      button.hidden = true;
+    }
+  } catch {
+    message.textContent = 'This map has closed. Return to Python and run the comparison again.';
+  } finally { waiting = false; }
+}
+photo.onclick = event => {
+  const rect = photo.getBoundingClientRect();
+  send({x:(event.clientX-rect.left)*photo.naturalWidth/rect.width,
+        y:(event.clientY-rect.top)*photo.naturalHeight/rect.height});
+};
+button.onclick = () => send({keyboard:true});
+</script></html>"""
+
+
+def click_in_window():
+    """Wait for one click from a local browser and return its state to Python."""
+    picked = Queue()
+    route = "/" + token_urlsafe(24)
+    page = selector_page().encode("utf-8")
+
+    class MapHandler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def reply(self, body, content_type):
+            self.send_response(200)
+            self.send_header("Content-Type", content_type + "; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path != route or self.headers.get("Host") != host:
+                return self.send_error(404)
+            self.reply(page, "text/html")
+
+        def do_POST(self):
+            if (self.path != route or self.headers.get("Host") != host
+                    or self.headers.get("Origin") not in (None, "http://" + host)
+                    or self.headers.get_content_type() != "application/json"):
+                return self.send_error(403)
             try:
-                image = USA_map(win)
-                state, _ = find_state_by_click(*coordinate_input(win))
-                if state:
-                    print("Selected", state)
-                    return state
-            finally:
-                win.close()
-        except Exception as error:
-            print("The optional map could not open.", error)
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length < 512:
+                    raise ValueError
+                answer = json.loads(self.rfile.read(length))
+                if not isinstance(answer, dict):
+                    raise ValueError
+                keyboard = answer.get("keyboard") is True
+                name = None
+                if not keyboard:
+                    name, _ = find_state_by_click(*coordinate_input(answer))
+            except (KeyError, ValueError, TypeError, OverflowError):
+                return self.send_error(400)
+            done = keyboard or name is not None
+            if keyboard:
+                message = "Return to Python to type the state."
+            elif name:
+                message = f"You selected {name}. Return to Python to enter both years."
+            else:
+                message = "Try again closer to a star, or use the keyboard."
+            self.reply(json.dumps(dict(done=done, message=message)).encode(), "application/json")
+            if done:
+                picked.put(name)
+
+    # Only this computer can reach the page. Shut it down after one choice.
+    with ThreadingHTTPServer(("127.0.0.1", 0), MapHandler) as server:
+        host = f"127.0.0.1:{server.server_port}"
+        thread = Thread(target=server.serve_forever, args=(0.1,), daemon=True)
+        thread.start()
+        try:
+            url = "http://" + host + route
+            print("Choose a star in your browser, then return here for years.", url, flush=True)
+            webbrowser.open(url)
+            try:
+                state = picked.get(timeout=180)
+            except Empty:
+                print("Map timed out. Please type the state instead.")
+                state = None
         finally:
-            sys.path.pop(0)
+            server.shutdown()
+            thread.join()
+    return state
+
+
+def select_state():
+    if USE_MAP:
+        try:
+            state = click_in_window()
+            if state:
+                print("Selected", state)
+                return state
+        except (OSError, webbrowser.Error) as error:
+            print("Map unavailable.", error)
     while True:
         state = input("Type a state name, such as Missouri > ").strip().title()
         if state in state_code_dict.values():
